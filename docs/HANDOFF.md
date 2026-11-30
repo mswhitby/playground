@@ -1,11 +1,20 @@
 # Ms. Whitby's Playground — canonical project handoff
 
-**Updated:** 2026-11-17 (America/Chicago)  
+**Updated:** 2026-11-30 (America/Chicago)  
 **Canonical project:** `mswhitby/playground`  
 **Standing instructions:** [../AGENTS.md](../AGENTS.md)
 **Curriculum repository guide:** [CURRICULUM-REPOSITORIES.md](CURRICULUM-REPOSITORIES.md)
 
 This is the **master handoff for the whole platform**, not just the React redesign. Always recheck current GitHub PRs, workflow runs, main branch and deployed site; every SHA and PR status below is a snapshot.
+
+## Current update — 2026-11-30: curated curriculum integration pilot
+
+- **Approved direction:** Curate openly licensed content from multiple providers, starting with Exercism, rather than replacing existing course records or writing every lesson from scratch. External learning support is optional; no video copies or runtime upstream dependency.
+- **Source authoring:** [CS1 draft PR #6](https://github.com/mswhitby/computer-science-1/pull/6), SHA `69082dfaad79db669b114c67a83a10cb49f595fd`, provides the pinned Python importer with MIT notices and reviewed public examples. Upstream SHA `479f11b44b02337b0413e805b948491c2179615a`.
+- **Interface:** [React draft PR #17](https://github.com/mswhitby/playground-react/pull/17), SHA `e6954717892e977d7f221cabacff1ea82fa1d8c0`, adds provider-neutral source/link fields, Solve/Learn tabs, seven supplemental concept lessons and one challenge, via the existing local Python checker. Pilot lessons use a separate supplemental shelf and shared practice workspace; original course progress denominator and 24 original challenge contracts remain unchanged.
+- **Canonical integration:** Branch `feature/exercism-curated-integration-20261130` stacked on Playground #35. New isolated workflow pins the two review commits, packages the original catalog separately, generates the optional pilot artifact, runs reference/public-check and UI regression checks, and builds a review artifact. No production or classroom publisher change is authorized.
+- **Verification:** Prior React #16 workflow and isolated canonical #35 workflow succeeded; separate prior canonical production build failed. New pilot CI has not yet been confirmed at time of authoring. No authenticated student or district-device testing. Submit remains disabled, pilot points are zero, no grades/assignments/student records are written.
+- **Next:** Verify pilot CI and browser artifact, review with teacher, and only after approval pin a tested build for the isolated integration URL. Keep actual source/license metadata and independently validated server grading contracts before expanding to graded or multi-language activities.
 
 ## Current update — 2026-11-17: CS1 Python challenge continuity in isolated React integration
 
