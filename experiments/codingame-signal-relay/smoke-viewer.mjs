@@ -65,8 +65,8 @@ try {
   });
 
   page = await context.newPage();
-  page.on('pageerror', err => pageErrors.push(err.message));
-  page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
+  page.on('pageerror', err => { pageErrors.push(err.message); console.log('Browser page error:', err.message); });
+  page.on('console', msg => { if (['error','warning'].includes(msg.type())) { if (msg.type() === 'error') consoleErrors.push(msg.text()); console.log('Browser console ' + msg.type() + ':', msg.text().slice(0, 1000)); } });
   page.on('requestfailed', req => {
     if (new URL(req.url()).origin === base && req.resourceType() !== 'image')
       failed.push({ url: req.url(), error: req.failure()?.errorText });
@@ -172,7 +172,8 @@ try {
   }
 
   await send('pause');
-  await send('frame', { frame: 0, progress: 0 });
+  console.log('SDK replay structure:', JSON.stringify(game.views.slice(0, 3)).slice(0, 2500));
+  await send('frame', { frame: 0, progress: 1 });
   const initial = await capture('01-start', s => s.drone.x < 0.35);
   const before = replayEvents.length;
   await send('play');
@@ -198,6 +199,10 @@ try {
 } catch (error) {
   if (page) await page.screenshot({ path: resolve(output, 'failure.png') }).catch(() => {});
   console.error('SDK browser smoke failed:', error);
+  console.log('Browser diagnostics:', JSON.stringify({pageErrors, consoleErrors, failed, blocked, lastEvents: replayEvents.slice(-15)}).slice(0,12000));
+  if (page) for (const frame of page.frames()) {
+    try { console.log('Frame diagnostics:', frame.url(), JSON.stringify(await frame.evaluate(() => ({ body: document.body?.innerText?.slice(0,1000), canvas: [...document.querySelectorAll('canvas')].map(c => ({width:c.width,height:c.height,rect:c.getBoundingClientRect().toJSON()})), entities: window.entityModule?.entities?.size, pixi: window.PIXI?.VERSION }))).slice(0,2500)); } catch (e) { console.log(String(e)); }
+  }
   await writeFile(resolve(output, 'failure.json'), JSON.stringify({
     error: String(error), pageErrors, consoleErrors, failed, blocked, replayEvents
   }, null, 2));
