@@ -1,0 +1,26 @@
+name: Verify CodinGame SDK feasibility spike
+on:
+  pull_request:
+    paths:
+      - 'experiments/codingame-signal-relay/**'
+      - '.github/workflows/codingame-spike.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sdk-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: experiments/codingame-signal-relay
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile original game and verify trusted SDK replay
+        run: mvn -B --no-transfer-progress test

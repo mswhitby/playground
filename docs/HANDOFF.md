@@ -1,11 +1,18 @@
 # Ms. Whitby's Playground — canonical project handoff
 
-**Updated:** 2026-11-30 (America/Chicago)  
+**Updated:** 2026-12-01 (America/Chicago)  
 **Canonical project:** `mswhitby/playground`  
 **Standing instructions:** [../AGENTS.md](../AGENTS.md)
 **Curriculum repository guide:** [CURRICULUM-REPOSITORIES.md](CURRICULUM-REPOSITORIES.md)
 
 This is the **master handoff for the whole platform**, not just the React redesign. Always recheck current GitHub PRs, workflow runs, main branch and deployed site; every SHA and PR status below is a snapshot.
+
+## Current update — 2026-12-01: CodinGame feasibility and license audit (draft review only)
+
+- Approved direction: explore reusable noncommercial CodinGame infrastructure for original interactive game challenges alongside curated Exercism learning support. See [CODINGAME-SOURCE-AUDIT.md](CODINGAME-SOURCE-AUDIT.md) for initial 26-repository root-license/README/POM scan. Results: 3 repository licenses, 2 asset README notices, 21 unconfirmed; no wholesale game imports.
+- Canonical branch `feature/codingame-sdk-spike-20261201` is based on the current Exercism integration review branch at `a6009e1c3abc0aba67c12df2110fe67bed8e1752`. New isolated `experiments/codingame-signal-relay/` developer spike pins SDK 4.6.0, supplies original game rules, geometric viewer, fixed trusted Java agent, five rules tests, one SDK replay smoke test and separate least-privilege CI. No student-code execution, no production/isolated-site publish, no React/student data, curriculum or grading changes.
+- Verification: local POM XML parsed successfully; this environment has no Maven/JDK compiler, so SDK compilation and replay verification require the new GitHub Actions workflow. Do not call the spike working until it passes. Prior Exercism tested and deployed commits remain pinned.
+- Next: verify dedicated SDK CI, manually inspect local replay, then build C# learner adapter and isolated React Solve/Learn viewer after review. Preserve verified grading boundary and avoid using in-JVM runner for untrusted student code. Do not merge or deploy without explicit approval.
 
 ## Current update — 2026-11-30: curated curriculum integration pilot
 
