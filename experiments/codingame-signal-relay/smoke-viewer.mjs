@@ -60,6 +60,12 @@ try {
       body: '/* CI uses system fallback fonts */', contentType: 'text/css',
       headers: { 'Access-Control-Allow-Origin': '*' }
     });
+    if (parsed.hostname === 'static.codingame.com' && parsed.pathname === '/servlet/fileservlet' &&
+        parsed.searchParams.get('id') === '16085734516701' && parsed.searchParams.get('format') === 'viewer_avatar' &&
+        route.request().resourceType() === 'image') return route.fulfill({
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="12" fill="#182432"/><circle cx="32" cy="32" r="18" fill="#60a5fa"/></svg>',
+      contentType: 'image/svg+xml', headers: { 'Access-Control-Allow-Origin': '*' }
+    });
     blocked.push({ url, type: route.request().resourceType() });
     return route.abort();
   });
@@ -105,11 +111,6 @@ try {
   assert.ok(game.views.filter(Boolean).length > 1, 'Expected actual SDK replay frames');
   assert.ok(game.summaries.some(summary => summary?.includes('Relay complete')));
   await page.waitForFunction(() => window.replay.parsed > 1, undefined, { timeout: 40000 });
-
-  const send = async (type, extra = {}) => page.evaluate(({type, extra}) => {
-    const iframe = document.querySelector('.cg-player-sandbox iframe');
-    iframe.contentWindow.postMessage({ type, ...extra }, '*');
-  }, {type, extra});
 
   // Read the rendered canvas pixels, not just the DOM or replay JSON.
   // Matching the original scene palette confirms the real graphical entities.
@@ -171,16 +172,18 @@ try {
     throw new Error('No matching rendered ' + name + ' canvas; last stats=' + JSON.stringify(last));
   }
 
-  await send('pause');
-  console.log('SDK replay structure:', JSON.stringify(game.views.slice(0, 3)).slice(0, 2500));
-  await send('frame', { frame: 0, progress: 1 });
-  const initial = await capture('01-start', s => s.drone.x < 0.35);
+  // The parsed-game message precedes the viewer's asynchronous replay initialization.
+  // Use real exposed playback controls, rather than racing the initial seek message.
+  const player = page.frameLocator('.cg-player-sandbox iframe');
+  const playControl = player.getByRole('button', { name: 'Play', exact: true });
   const before = replayEvents.length;
-  await send('play');
-  // The actual SDK playback must advance, not just display the first picture.
+  await playControl.click({ timeout: 40000 });
   await page.waitForFunction(() => window.replay.progress.some(p => p.frame > 0 && p.playing === true), undefined, { timeout: 25000 });
   await page.waitForFunction(() => window.replay.progress.some(p => p.atEnd === true), undefined, { timeout: 25000 });
   const final = await capture('02-finish', s => s.drone.x > 0.65);
+  await page.screenshot({ path: resolve(output, '03-full-viewer.png') });
+  await player.getByRole('button', { name: 'Go to start', exact: true }).click({ timeout: 15000 });
+  const initial = await capture('01-start', s => s.drone.x < 0.35);
   assert.ok(final.drone.x - initial.drone.x > 0.4, 'Drone must visibly travel across the board');
   assert.ok(replayEvents.slice(before).some(e => e.type === 'progress' && e.frame > 0));
   assert.equal((await page.evaluate(() => window.replay.errors)).length, 0, 'SDK reported viewer errors');
@@ -188,11 +191,10 @@ try {
   assert.deepEqual(failed, [], 'Failed local viewer requests');
   const badBlocked = blocked.filter(x => ['script', 'xhr', 'fetch', 'document'].includes(x.type));
   assert.deepEqual(badBlocked, [], 'Unexpected external functional dependencies');
-  await page.screenshot({ path: resolve(output, '03-full-viewer.png') });
   const report = { success: true, sdkScore: game.scores['0'], replayFrames: game.views.filter(Boolean).length,
     parsedFrames: await page.evaluate(() => window.replay.parsed), initial, final,
     droneTravel: final.drone.x - initial.drone.x, pinnedScripts: [...deps.keys()],
-    browserExternalNetwork: 'blocked; precise integrity-verified scripts fulfilled from local bytes; system fallback fonts',
+    browserExternalNetwork: 'blocked; precise integrity-verified scripts fulfilled from local bytes; system fallback fonts; original local avatar placeholder',
     blocked, pageErrors, consoleErrors, failed };
   await writeFile(resolve(output, 'verification.json'), JSON.stringify(report, null, 2));
   console.log('SIGNAL RELAY SDK BROWSER PASS ' + JSON.stringify(report));
