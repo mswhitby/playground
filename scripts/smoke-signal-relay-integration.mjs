@@ -27,11 +27,12 @@ for(const r of raw.replays){
   assert.equal(r.frames.length,7);assert.equal(r.agent,'Trusted C# fixture');
   for(const f of r.frames)assert.deepEqual(Object.keys(f).sort(),['collected','lane','move','turn']);
 }
-let browser;
+let browser,page;
 try {
   browser=await chromium.launch();
   const context=await browser.newContext({viewport:{width:1500,height:1050}});
-  const page=await context.newPage(),writes=[],errors=[],externals=[];
+  page=await context.newPage();
+  const writes=[],errors=[],externals=[];
   page.on('pageerror',e=>errors.push(e.message));
   await context.route('**/*',route=>{
     const r=route.request(),url=new URL(r.url());
@@ -42,7 +43,7 @@ try {
   await page.goto(base+'#/challenges');
   await page.getByRole('heading',{name:'Available challenges (26)'}).waitFor({timeout:25000});
   assert.equal(await page.locator('.challenge-card').count(),26);
-  await page.getByLabel('Language',{exact:true}).selectOption('csharp');
+  await page.locator('.challenge-filter-grid select').filter({has:page.locator('option[value="csharp"]')}).selectOption('csharp');
   await page.getByRole('heading',{name:'Available challenges (1)'}).waitFor();
   await page.getByRole('heading',{name:'Signal Relay',exact:true}).click();
   await page.getByRole('heading',{name:'Signal Relay',exact:true}).waitFor();
@@ -108,4 +109,8 @@ try {
   assert.ok(externals.every(url=>url.includes('supabase.co')),JSON.stringify(externals));
   console.log('SIGNAL RELAY INTEGRATION PASS: 26 cards, C# filter/deep link, both recorded replays, step/play/reset, Learn steps, persistent local draft, disabled Run/Submit, mobile layout, no writes/browser errors.');
   await context.close();
+}catch(error){
+  if(page)await page.screenshot({path:resolve(screens,'failure.png'),fullPage:true}).catch(()=>{});
+  if(page)console.log('Browser state on failure:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,2500));
+  throw error;
 }finally{await browser?.close();await new Promise(done=>server.close(done))}
