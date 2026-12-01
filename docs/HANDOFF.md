@@ -7,6 +7,13 @@
 
 This is the **master handoff for the whole platform**, not just the React redesign. Always recheck current GitHub PRs, workflow runs, main branch and deployed site; every SHA and PR status below is a snapshot.
 
+## Current update — 2026-12-01: Signal Relay browser replay verification (draft)
+
+- Continue [draft PR #37](https://github.com/mswhitby/playground/pull/37) in canonical `feature/codingame-sdk-spike-20261201` from `d3927143fdd90ed122ad3a4f66111a891312ff0d`. No changes to React, student content, grades, or site publisher.
+- Dedicated CI now launches the pinned SDK using a full JVM classpath, loads its actual local developer viewer in headless Chromium, checks the real game data and rendered canvas colors/position, verifies replay playback, records screenshot/report artifacts, and intercepts external browser requests (known scripts supplied from exact SHA-256-checked copies; system fonts). Upstream SDK server runs only within an ephemeral Actions job using a fixed trusted fixture; its authoring endpoints are not student-safe. Do not expose this server publicly.
+- Browser verification is pending until the new CI run finishes; preceding SDK run 46707015577, curated Python integration run 46707015607, and read-only integration run 46707015820 passed. A separate preceding production build 46706777248 failed; do not conflate this spike with production readiness. Existing classroom main `34c23babff1935b8f3eaa49db669b7fa0bb0c59a` remains unchanged.
+- Next after successful rendered playback: build a C# developer fixture/learner adapter under the same trusted runner boundary and a student-facing replay interface. Do not merge or deploy without explicit approval.
+
 ## Current update — 2026-12-01: CodinGame feasibility and license audit (draft review only)
 
 - Approved direction: explore reusable noncommercial CodinGame infrastructure for original interactive game challenges alongside curated Exercism learning support. See [CODINGAME-SOURCE-AUDIT.md](CODINGAME-SOURCE-AUDIT.md) for initial 26-repository root-license/README/POM scan. Results: 3 repository licenses, 2 asset README notices, 21 unconfirmed; no wholesale game imports.

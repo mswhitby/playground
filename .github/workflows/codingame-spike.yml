@@ -24,3 +24,38 @@ jobs:
           java-version: '17'
       - name: Compile original game and verify trusted SDK replay
         run: mvn -B --no-transfer-progress test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked Playwright browser dependencies
+        working-directory: ${{ github.workspace }}
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Verify actual SDK viewer in Chromium
+        env:
+          SIGNAL_RELAY_ARTIFACTS: ${{ github.workspace }}/signal-relay-browser-review
+        run: |
+          mkdir -p "$SIGNAL_RELAY_ARTIFACTS" "$RUNNER_TEMP/signal-relay-java"
+          mvn -B --no-transfer-progress test-compile org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -Dmdep.outputFile=target/classpath.txt
+          java -Djava.io.tmpdir="$RUNNER_TEMP/signal-relay-java" -cp "target/test-classes:target/classes:$(cat target/classpath.txt)" com.codingame.game.LocalViewer > "$SIGNAL_RELAY_ARTIFACTS/sdk.log" 2>&1 &
+          sdk_pid=$!
+          trap 'kill "$sdk_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 80); do
+            curl --silent --fail --max-time 2 http://127.0.0.1:8888/test.html >/dev/null && break
+            if ! kill -0 "$sdk_pid" 2>/dev/null; then
+              cat "$SIGNAL_RELAY_ARTIFACTS/sdk.log"
+              exit 1
+            fi
+            sleep 1
+          done
+          curl --silent --fail --max-time 5 http://127.0.0.1:8888/test.html >/dev/null
+          node smoke-viewer.mjs
+      - name: Preserve browser screenshots and verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signal-relay-sdk-browser-review
+          path: signal-relay-browser-review/
+          if-no-files-found: warn
+          retention-days: 14
