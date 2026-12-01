@@ -26,5 +26,6 @@ public final class CSharpSdkWinTest {
         assertEquals(List.of("HOLD", "LEFT", "RIGHT", "RIGHT", "LEFT", "LEFT"), commands);
         assertTrue(result.summaries.stream().anyMatch(s -> s != null && s.contains("Relay complete")));
         assertTrue(result.summaries.stream().anyMatch(s -> s != null && s.contains("Signals: 5 / 4")));
+        ReplayFixtureExport.write("winning", SignalRelay.SAMPLE, commands, result);
     }
 }

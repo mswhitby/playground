@@ -7,6 +7,13 @@
 
 This is the **master handoff for the whole platform**, not just the React redesign. Always recheck current GitHub PRs, workflow runs, main branch and deployed site; every SHA and PR status below is a snapshot.
 
+## Current update — 2026-12-01: Signal Relay student-facing graphical practice (draft)
+
+- Canonical draft [PR #37](https://github.com/mswhitby/playground/pull/37), React draft [PR #18](https://github.com/mswhitby/playground-react/pull/18) stacked on Exercism #17, React tested candidate `229e34d48ffc98b5208e8da40524a9bf8580a66f`. Feature is gated by BOTH `VITE_READONLY_INTEGRATION=true` and `VITE_SIGNAL_RELAY_PILOT=true`. One original zero-point C# practice challenge, distinct local CodeMirror draft, Solve/Learn steps, recorded winning/unsuccessful replays and accessible playback controls; no learner execution, grading, account writes or publication. Original CS1/Exercism curricula preserved.
+- Canonical SDK tests export verified actual referee-generated view updates only to a temporary intermediate. Allowlisted public JSON contains gates, recorded actions, completed drone lane frames, referee score, and incomplete learner starter. React validates schema and movement consistency, uses original SVG board to display those frames (not the upstream viewer runtime). No reference solution, private tests, raw logs or executable third-party viewer are distributed in the practice package.
+- New isolated CI assembles the existing integration and the optional graphical practice, runs tests and Chromium checks, and generates review-only site/screenshots. CI pending. Classroom main remains `34c23babff1935b8f3eaa49db669b7fa0bb0c59a`. No merge or deployment authorized/performed.
+- Next after verification: teacher review and explicit approval to publish a pinned isolated integration build; design secure student-execution/grade-validation boundary before live Run/Submit.
+
 ## Current update — 2026-12-01: Signal Relay C# adapter verified (draft)
 
 - [Draft PR #37](https://github.com/mswhitby/playground/pull/37), canonical `feature/codingame-sdk-spike-20261201`, tested code SHA `db0cd1ef8e110f56fb3634d8a0c4992817e9641f`. Add .NET 10 console input/output host, separate fixed trusted C# fixture and intentionally incomplete learner method starter, and developer-only Java launcher with a single fixed relative DLL command. No curriculum publishing, student-code execution, grades, React, backend or production changes.

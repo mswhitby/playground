@@ -13,7 +13,8 @@ public final class CSharpSdkLossTest {
     @Test void externalCSharpAgentCanLoseAndStillProducesReplay() {
         SoloGameRunner runner = new SoloGameRunner();
         TrustedCSharpFixture.configure(runner);
-        runner.setTestCaseInput(List.of("0 2", "2 1", "2 1", "2 1", "2 1", "2 1"));
+        List<String> gates = List.of("0 2", "2 1", "2 1", "2 1", "2 1", "2 1");
+        runner.setTestCaseInput(gates);
         GameResult result = runner.simulate();
 
         assertNull(result.failCause, result.failCause);
@@ -26,5 +27,6 @@ public final class CSharpSdkLossTest {
         assertEquals(List.of("LEFT", "HOLD", "HOLD", "HOLD", "HOLD", "HOLD"), commands);
         assertTrue(result.summaries.stream().anyMatch(s -> s != null && s.contains("Not enough signals")));
         assertTrue(result.summaries.stream().anyMatch(s -> s != null && s.contains("Signals: 1 / 4")));
+        ReplayFixtureExport.write("unsuccessful", gates, commands, result);
     }
 }
