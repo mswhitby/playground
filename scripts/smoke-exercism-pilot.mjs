@@ -40,8 +40,9 @@ try {
   await page.getByRole('tab',{name:'Solve',exact:true}).click();
   assert.match(await page.locator('.challenge-markdown').innerText(),/eat_ghost/);
   await page.goto(base+'#/challenges');
-  await page.getByRole('heading',{name:'Available challenges (25)'}).waitFor({timeout:25000});
-  assert.equal(await page.locator('.challenge-card').count(),25);
+  const expectedCount=process.env.SIGNAL_RELAY_PILOT==='1'?26:25;
+  await page.getByRole('heading',{name:'Available challenges ('+expectedCount+')'}).waitFor({timeout:25000});
+  assert.equal(await page.locator('.challenge-card').count(),expectedCount);
   await page.getByRole('heading',{name:'Hello World',exact:true}).click();
   await page.getByRole('heading',{name:'Hello World',exact:true}).waitFor();
   assert.ok(await page.getByRole('button',{name:'Submit (not enabled)'}).isDisabled());
