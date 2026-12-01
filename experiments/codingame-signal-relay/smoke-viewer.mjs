@@ -108,6 +108,12 @@ try {
   const game = await gameResponse.json();
   assert.ok(!game.failCause, String(game.failCause));
   assert.equal(game.scores['0'], 1, 'Trusted game must win');
+  const agentName = game.agents?.find(agent => agent.index === 0)?.name;
+  if (process.env.SIGNAL_RELAY_EXPECT_AGENT) {
+    assert.equal(agentName, process.env.SIGNAL_RELAY_EXPECT_AGENT, 'Replay must originate from the selected trusted agent');
+    assert.deepEqual(game.outputs['0'].filter(Boolean).flatMap(output => output.trim().split(/\s+/)).filter(Boolean),
+      ['HOLD', 'LEFT', 'RIGHT', 'RIGHT', 'LEFT', 'LEFT'], 'Expected exact C# player commands');
+  }
   assert.ok(game.views.filter(Boolean).length > 1, 'Expected actual SDK replay frames');
   assert.ok(game.summaries.some(summary => summary?.includes('Relay complete')));
   await page.waitForFunction(() => window.replay.parsed > 1, undefined, { timeout: 40000 });
@@ -195,7 +201,7 @@ try {
   assert.deepEqual(failed, [], 'Failed local viewer requests');
   const badBlocked = blocked.filter(x => ['script', 'xhr', 'fetch', 'document'].includes(x.type));
   assert.deepEqual(badBlocked, [], 'Unexpected external functional dependencies');
-  const report = { success: true, sdkScore: game.scores['0'], replayFrames: game.views.filter(Boolean).length,
+  const report = { success: true, agentName, sdkScore: game.scores['0'], replayFrames: game.views.filter(Boolean).length,
     parsedFrames: await page.evaluate(() => window.replay.parsed), initial, final,
     droneTravel: final.drone.x - initial.drone.x, pinnedScripts: [...deps.keys()],
     browserExternalNetwork: 'blocked; precise integrity-verified scripts fulfilled from local bytes; system fallback fonts; original local avatar placeholder',

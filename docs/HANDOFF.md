@@ -7,6 +7,12 @@
 
 This is the **master handoff for the whole platform**, not just the React redesign. Always recheck current GitHub PRs, workflow runs, main branch and deployed site; every SHA and PR status below is a snapshot.
 
+## Current update — 2026-12-01: Signal Relay C# adapter (draft)
+
+- Continue [draft PR #37](https://github.com/mswhitby/playground/pull/37), canonical `feature/codingame-sdk-spike-20261201`, from `8935afb5d64884cf8fe75a98e3e6409d5635db10`. Add .NET 10 console input/output host, separate fixed trusted C# fixture and incomplete learner method starter, and developer-only Java launcher with a single allowlisted relative DLL command. No curriculum publishing, student-code execution, grades, React, or production changes.
+- CI compiles both C# projects, tests valid turn input combinations, invalid inputs and EOF, runs trusted C# win/loss simulations through the original Java referee, and checks the actual SDK browser playback produced by C# (identified by agent and exact recorded move sequence). CI results pending; preceding run 46710050824 for Java/graphical replay passed, read-only and curated integration also passed, and the independent production build 46710051118 failed.
+- Next after verification: student-facing Solve/Learn replay interface in isolated React integration with explicit formative-only behavior; design a genuinely secure out-of-process execution and grading boundary before arbitrary student code.
+
 ## Current update — 2026-12-01: Signal Relay browser replay verified (draft)
 
 - Continue [draft PR #37](https://github.com/mswhitby/playground/pull/37) in canonical `feature/codingame-sdk-spike-20261201`. No changes to React, student content, grades, or the site publisher. Tested code commit `3b158d53a24bf20e633666a321c56a09a20d28ff`.

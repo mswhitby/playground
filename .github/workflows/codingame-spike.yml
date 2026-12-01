@@ -22,8 +22,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Compile original game and verify trusted SDK replay
-        run: mvn -B --no-transfer-progress test
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Compile trusted C# fixture and learner starter
+        run: |
+          dotnet build csharp/TrustedRelayAgent/TrustedRelayAgent.csproj --configuration Release --output target/csharp-agent
+          dotnet build csharp/LearnerStarter/LearnerStarter.csproj --configuration Release --output target/csharp-starter
+          python3 csharp/verify-protocol.py
+      - name: Compile original game and verify Java and C# SDK replays
+        run: mvn -B --no-transfer-progress -DsignalRelay.csharp=true test
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -34,11 +42,12 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verify actual SDK viewer in Chromium
         env:
+          SIGNAL_RELAY_EXPECT_AGENT: 'Trusted C# fixture'
           SIGNAL_RELAY_ARTIFACTS: ${{ github.workspace }}/signal-relay-browser-review
         run: |
           mkdir -p "$SIGNAL_RELAY_ARTIFACTS" "$RUNNER_TEMP/signal-relay-java"
           mvn -B --no-transfer-progress test-compile org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -Dmdep.outputFile=target/classpath.txt
-          java -Djava.io.tmpdir="$RUNNER_TEMP/signal-relay-java" -cp "target/test-classes:target/classes:$(cat target/classpath.txt)" com.codingame.game.LocalViewer > "$SIGNAL_RELAY_ARTIFACTS/sdk.log" 2>&1 &
+          java -Djava.io.tmpdir="$RUNNER_TEMP/signal-relay-java" -cp "target/test-classes:target/classes:$(cat target/classpath.txt)" com.codingame.game.LocalViewer --trusted-csharp > "$SIGNAL_RELAY_ARTIFACTS/sdk.log" 2>&1 &
           sdk_pid=$!
           trap 'kill "$sdk_pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 80); do
@@ -55,7 +64,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: signal-relay-sdk-browser-review
+          name: signal-relay-csharp-browser-review
           path: signal-relay-browser-review/
           if-no-files-found: warn
           retention-days: 14
