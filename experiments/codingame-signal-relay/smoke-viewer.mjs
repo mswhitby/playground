@@ -172,18 +172,22 @@ try {
     throw new Error('No matching rendered ' + name + ' canvas; last stats=' + JSON.stringify(last));
   }
 
-  // The parsed-game message precedes the viewer's asynchronous replay initialization.
-  // Use real exposed playback controls, rather than racing the initial seek message.
-  const player = page.frameLocator('.cg-player-sandbox iframe');
-  const playControl = player.getByRole('button', { name: 'Play', exact: true });
+  // The SDK's setFrame protocol expects an integer percentage (0 through 100).
+  // Complete frame zero (100%) to render the entities created at its endpoint;
+  // 0 or 1 would show a nearly empty scene before their visibility keyframes.
+  const send = async (type, extra = {}) => page.evaluate(({type, extra}) => {
+    document.querySelector('.cg-player-sandbox iframe').contentWindow.postMessage({type, ...extra}, '*');
+  }, {type, extra});
+  await page.waitForTimeout(750);
+  await send('pause');
+  await send('frame', { frame: 0, progress: 100 });
+  const initial = await capture('01-start', s => s.drone.x < 0.35);
   const before = replayEvents.length;
-  await playControl.click({ timeout: 40000 });
+  await send('play');
   await page.waitForFunction(() => window.replay.progress.some(p => p.frame > 0 && p.playing === true), undefined, { timeout: 25000 });
   await page.waitForFunction(() => window.replay.progress.some(p => p.atEnd === true), undefined, { timeout: 25000 });
   const final = await capture('02-finish', s => s.drone.x > 0.65);
   await page.screenshot({ path: resolve(output, '03-full-viewer.png') });
-  await player.getByRole('button', { name: 'Go to start', exact: true }).click({ timeout: 15000 });
-  const initial = await capture('01-start', s => s.drone.x < 0.35);
   assert.ok(final.drone.x - initial.drone.x > 0.4, 'Drone must visibly travel across the board');
   assert.ok(replayEvents.slice(before).some(e => e.type === 'progress' && e.frame > 0));
   assert.equal((await page.evaluate(() => window.replay.errors)).length, 0, 'SDK reported viewer errors');
@@ -203,7 +207,7 @@ try {
   console.error('SDK browser smoke failed:', error);
   console.log('Browser diagnostics:', JSON.stringify({pageErrors, consoleErrors, failed, blocked, lastEvents: replayEvents.slice(-15)}).slice(0,12000));
   if (page) for (const frame of page.frames()) {
-    try { console.log('Frame diagnostics:', frame.url(), JSON.stringify(await frame.evaluate(() => ({ body: document.body?.innerText?.slice(0,1000), canvas: [...document.querySelectorAll('canvas')].map(c => ({width:c.width,height:c.height,rect:c.getBoundingClientRect().toJSON()})), entities: window.entityModule?.entities?.size, pixi: window.PIXI?.VERSION }))).slice(0,2500)); } catch (e) { console.log(String(e)); }
+    try { console.log('Frame diagnostics:', frame.url(), JSON.stringify(await frame.evaluate(() => ({ body: document.body?.innerText?.slice(0,1000), canvas: [...document.querySelectorAll('canvas')].map(c => ({width:c.width,height:c.height,rect:c.getBoundingClientRect().toJSON()})), entities: window.entityModule?.entities?.size, pixi: window.PIXI?.VERSION, controls: [...document.querySelectorAll('button,[role=button]')].map(e=>({label:e.getAttribute('aria-label'),title:e.title,text:e.textContent?.slice(0,40),disabled:e.disabled,className:e.className})) }))).slice(0,2500)); } catch (e) { console.log(String(e)); }
   }
   await writeFile(resolve(output, 'failure.json'), JSON.stringify({
     error: String(error), pageErrors, consoleErrors, failed, blocked, replayEvents
