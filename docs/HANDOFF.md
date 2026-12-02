@@ -1,11 +1,36 @@
 # Ms. Whitby's Playground — canonical project handoff
 
-**Updated:** 2026-11-17 (America/Chicago)  
+**Updated:** 2026-12-02 (America/Chicago)  
 **Canonical project:** `mswhitby/playground`  
 **Standing instructions:** [../AGENTS.md](../AGENTS.md)
 **Curriculum repository guide:** [CURRICULUM-REPOSITORIES.md](CURRICULUM-REPOSITORIES.md)
 
 This is the **master handoff for the whole platform**, not just the React redesign. Always recheck current GitHub PRs, workflow runs, main branch and deployed site; every SHA and PR status below is a snapshot.
+
+## December 2, 2026 — reversible editor folding
+
+- Teacher requested folding both directions, just as in a desktop IDE. Shared React editor uses locally bundled native CodeMirror fold gutter and Ctrl+Q with an inline expand widget; custom token-aware multiline Python documentation and same-indent comment-block detection. Defaults retain existing untouched/reset starter ranges, while modified drafts open on reload but may be freely folded/refolded. Native language folding supports code bodies and tags. React review pin `10bff1b0385536a67d3bc02e707292d0aa388528`; tests now verify all 8 starters/36 metadata folds, gutter toggling, keyboard, edited drafts, shifted documentation, unchanged code and reset. No production changes or new infrastructure. Full staged CI/publisher verification pending.
+
+## December 2, 2026 — follow-up isolated practice UX refinements
+
+- Teacher requested the original pre-task instruction overview before concise Solve tasks, explicit function parameters, preserving the Learn step while switching tabs, and a compact linked Source/License line. CS1 pin `846973a1d66919d55f42971d00aa3d2a4ba40f9d`; React pin `441f4b810dffae5c07326e1d49ea824bb143da40`. No changes to starter code, 61 public cases, or 8 practice IDs. A centrally generated, escaped, same-site `licenses.html` includes the complete deduplicated source/license notice, with an anchor for each activity. Regular lessons now retain the Learn step too; combined preview does the same for Signal Relay. Browser tests check resumed step, overview, parameter signatures, linked license and unchanged drafts. No production release or added cost. CI and publication verification pending.
+
+## Current review update — 2026-12-02: Solve / Learn and starter documentation
+
+- Teacher requested concise Solve tasks, complete Learn content split into introduction, instructions overview, then each numbered task, and collapsed starter comments. Changes are on the existing Exercism review branches only, not production or the separate CodinGame/Signal Relay drafts.
+- CS1 PR #6 now pins `4fd8b754622af6df81c91af9f9bf6dc859905532`; React PR #17 now pins `1f35ea002d427f3b23370509abad53a1de6cb97a`. Solve prompts are authored in the CS1 importer and all original introductory/instructional Markdown, attribution, checks and starter source are retained. The React Learn step navigation follows the normal workspace controls. Python AST/token metadata folds only multiline documentation/comment blocks in untouched or reset starters; TODO cues remain visible and student-edited drafts are never auto-folded. No additional service/cost.
+- Local regression against the previously published catalog verified all 8 activity IDs, 61 public examples unchanged, correct step boundaries and 36 documentation-only folding ranges. Expanded browser/pipeline checks are in this branch; CI and publication of this revision are outstanding. The prior integration publication below remains live until explicitly approved for refresh. No official grading or record changes.
+- Separately, the canonical main branch has the December 2 weekly grades update (PR #38); do not overwrite it or merge any feature branches without approval.
+
+## Earlier update — 2026-11-30: curated curriculum integration pilot
+
+- **Approved direction:** Curate openly licensed content from multiple providers, starting with Exercism, rather than replacing existing course records or writing every lesson from scratch. External learning support is optional; no video copies or runtime upstream dependency.
+- **Source authoring:** [CS1 draft PR #6](https://github.com/mswhitby/computer-science-1/pull/6), SHA `69082dfaad79db669b114c67a83a10cb49f595fd`, provides the pinned Python importer with MIT notices and reviewed public examples. Upstream SHA `479f11b44b02337b0413e805b948491c2179615a`.
+- **Interface:** [React draft PR #17](https://github.com/mswhitby/playground-react/pull/17), SHA `e6954717892e977d7f221cabacff1ea82fa1d8c0`, adds provider-neutral source/link fields, Solve/Learn tabs, seven supplemental concept lessons and one challenge, via the existing local Python checker. Pilot lessons use a separate supplemental shelf and shared practice workspace; original course progress denominator and 24 original challenge contracts remain unchanged.
+- **Canonical integration:** Branch `feature/exercism-curated-integration-20261130` stacked on Playground #35. New isolated workflow pins the two review commits, packages the original catalog separately, generates the optional pilot artifact, runs reference/public-check and UI regression checks, and builds a review artifact. No production release is authorized; teacher approved isolated integration publication on 2026-11-30.
+- **Verification:** Prior React #16 workflow and isolated canonical #35 workflow succeeded; separate prior canonical production build failed. Pilot CI [run 46532604356](https://github.com/mswhitby/playground/actions/runs/46532604356) succeeded: 8 activities, 61 CPython reference checks, 100 React tests, 9 adapter tests and browser smoke passed; review artifact generated. Production build run 46532604049 failed at redesigned Chromium workspaces. No authenticated student or district-device testing. Submit remains disabled, pilot points are zero, no grades/assignments/student records are written.
+- **Isolated publication:** Classroom main commit `9817afc82e80abcf83138119017ed02e9ec7be07` pins the verified pilot commits and preserves `external-practice.json` across CS1-only refreshes. [Publisher run 46534481373](https://github.com/mswhitby/classroom/actions/runs/46534481373) succeeded, including the staged browser smoke and isolated publication. Generated classroom commit `34c23babff1935b8f3eaa49db669b7fa0bb0c59a` changes only the integration entry, asset and supplemental JSON (8 activities, 61 checks). [Pages deployment 46534618023](https://github.com/mswhitby/classroom/actions/runs/46534618023) succeeded. Curriculum refresh run 46534481494 also succeeded. Public URL is https://www.mswhitby.com/playground/integration/; district-device/manual authenticated review remains outstanding. No app PR merged. 
+- **Next:** Review the isolated integration URL on teacher and district devices after publication is verified; investigate the separate production Chromium failure before any production release. Keep actual source/license metadata and independently validated server grading contracts before expanding to graded or multi-language activities.
 
 ## Current update — 2026-11-17: CS1 Python challenge continuity in isolated React integration
 
