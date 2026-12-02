@@ -1,11 +1,16 @@
 # Ms. Whitby's Playground — canonical project handoff
 
-**Updated:** 2026-12-01 (America/Chicago)  
+**Updated:** 2026-12-02 (America/Chicago)  
 **Canonical project:** `mswhitby/playground`  
 **Standing instructions:** [../AGENTS.md](../AGENTS.md)
 **Curriculum repository guide:** [CURRICULUM-REPOSITORIES.md](CURRICULUM-REPOSITORIES.md)
 
 This is the **master handoff for the whole platform**, not just the React redesign. Always recheck current GitHub PRs, workflow runs, main branch and deployed site; every SHA and PR status below is a snapshot.
+
+## 2026-12-02 — combined isolated integration refresh (review only)
+
+- Teacher reported the Exercism review passed. The repository connector did not expose the new CI run, so the isolated publisher must pass the full combined staged tests before committing generated assets.
+- Preserve the existing published Signal Relay pilot: this review commit is based on the verified publisher's canonical pin `9b496fd9861c96fd1e02b731eca1260cbfd5ed4d` and incorporates the new Exercism tests from Playground #36 `7b6947f5a01e41e663ebf82ec83a77cd401ca125`, including pagination, expanding documentation and saved-draft retention. Keep the existing 26-item Signal Relay bank check when its flag is enabled (25 otherwise). React and CS1 review updates use the combined integration pin and CS1 #6; no production or PR merge authorized. Publisher builds and verifies both pilots before publication. Final deployment status remains to be verified.
 
 ## Current update — 2026-12-01: Signal Relay student-facing graphical practice (draft)
 
