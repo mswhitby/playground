@@ -1,13 +1,20 @@
 # Ms. Whitby's Playground — canonical project handoff
 
-**Updated:** 2026-11-30 (America/Chicago)  
+**Updated:** 2026-12-02 (America/Chicago)  
 **Canonical project:** `mswhitby/playground`  
 **Standing instructions:** [../AGENTS.md](../AGENTS.md)
 **Curriculum repository guide:** [CURRICULUM-REPOSITORIES.md](CURRICULUM-REPOSITORIES.md)
 
 This is the **master handoff for the whole platform**, not just the React redesign. Always recheck current GitHub PRs, workflow runs, main branch and deployed site; every SHA and PR status below is a snapshot.
 
-## Current update — 2026-11-30: curated curriculum integration pilot
+## Current review update — 2026-12-02: Solve / Learn and starter documentation
+
+- Teacher requested concise Solve tasks, complete Learn content split into introduction, instructions overview, then each numbered task, and collapsed starter comments. Changes are on the existing Exercism review branches only, not production or the separate CodinGame/Signal Relay drafts.
+- CS1 PR #6 now pins `4fd8b754622af6df81c91af9f9bf6dc859905532`; React PR #17 now pins `1f35ea002d427f3b23370509abad53a1de6cb97a`. Solve prompts are authored in the CS1 importer and all original introductory/instructional Markdown, attribution, checks and starter source are retained. The React Learn step navigation follows the normal workspace controls. Python AST/token metadata folds only multiline documentation/comment blocks in untouched or reset starters; TODO cues remain visible and student-edited drafts are never auto-folded. No additional service/cost.
+- Local regression against the previously published catalog verified all 8 activity IDs, 61 public examples unchanged, correct step boundaries and 36 documentation-only folding ranges. Expanded browser/pipeline checks are in this branch; CI and publication of this revision are outstanding. The prior integration publication below remains live until explicitly approved for refresh. No official grading or record changes.
+- Separately, the canonical main branch has the December 2 weekly grades update (PR #38); do not overwrite it or merge any feature branches without approval.
+
+## Earlier update — 2026-11-30: curated curriculum integration pilot
 
 - **Approved direction:** Curate openly licensed content from multiple providers, starting with Exercism, rather than replacing existing course records or writing every lesson from scratch. External learning support is optional; no video copies or runtime upstream dependency.
 - **Source authoring:** [CS1 draft PR #6](https://github.com/mswhitby/computer-science-1/pull/6), SHA `69082dfaad79db669b114c67a83a10cb49f595fd`, provides the pinned Python importer with MIT notices and reviewed public examples. Upstream SHA `479f11b44b02337b0413e805b948491c2179615a`.
