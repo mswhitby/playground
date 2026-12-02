@@ -39,7 +39,32 @@ try {
   const folds=page.getByRole('button',{name:/Expand documentation/});
   await folds.first().waitFor();
   const foldCount=()=>editor.evaluate(node=>node.CodeMirror.getAllMarks().filter(mark=>mark.collapsed).length);
+  const foldPreviews=()=>editor.evaluate(node=>node.CodeMirror.getAllMarks()
+    .filter(mark=>mark.__isFold).map(mark=>({line:mark.find().from.line,text:mark.replacedWith.textContent,aria:mark.replacedWith.getAttribute('aria-label')})));
+  async function verifyStarterPreviews(item) {
+    const lines=item.starter.split('\n');
+    const previews=await foldPreviews();
+    assert.equal(previews.length,item.starterFolds.length,item.title);
+    for (const {start,end} of item.starterFolds) {
+      const preview=previews.find(mark=>mark.line===start);
+      assert.ok(preview,item.title+': missing preview at '+start);
+      const first=lines[start].trim();
+      const delimiter=first.match(/^(?:[rub]{1,2})?("""|''')/i)?.[1];
+      if (delimiter && first.endsWith(delimiter)) {
+        const description=lines.slice(start+1,end+1).map(line=>line.trim().split(delimiter)[0].trim()).find(Boolean)||'';
+        assert.equal(preview.text,first+description+'…'+delimiter,item.title);
+      } else if (delimiter) {
+        assert.equal(preview.text,first+'…'+delimiter,item.title);
+      } else {
+        const summary=lines.slice(start,end+1).map(line=>line.trim()).find(line=>line.replace(/^#\s*/,'').trim())||first;
+        assert.equal(preview.text,summary+'…',item.title);
+      }
+      assert.ok(preview.aria.includes('Expand documentation') && preview.aria.includes(preview.text));
+    }
+  }
+
   assert.equal(await foldCount(),ghost.starterFolds.length);
+  await verifyStarterPreviews(ghost);
   assert.equal(await editor.evaluate(node=>node.CodeMirror.getValue()),ghost.starter);
   await folds.first().click();
   assert.equal(await foldCount(),ghost.starterFolds.length-1);
@@ -64,6 +89,7 @@ try {
   await editor.evaluate(node=>{node.CodeMirror.__foldTestChanges=0;node.CodeMirror.on('change',cm=>cm.__foldTestChanges++);});
   await gutterClick(docLine,false);
   assert.equal(await foldCount(),ghost.starterFolds.length);
+  await verifyStarterPreviews(ghost);
   await gutterClick(docLine,true);
   assert.equal(await foldCount(),ghost.starterFolds.length-1);
   await editor.evaluate((node,line)=>{const cm=node.CodeMirror;cm.setCursor({line,ch:0});cm.focus();},docLine);
@@ -119,14 +145,17 @@ try {
   await page.getByRole('tab',{name:'Solve',exact:true}).click();
   assert.equal(await editor.evaluate(node=>node.CodeMirror.getValue()),ghost.starter);
   await editor.evaluate(node=>{const cm=node.CodeMirror;cm.replaceRange('# student draft\n# additional note\n',{line:0,ch:0})});
+  await editor.evaluate((node,line)=>{const cm=node.CodeMirror;cm.replaceRange('    """Student updated this description.',{line,ch:0},{line,ch:cm.getLine(line).length});},docLine+2);
   const edited=await editor.evaluate(node=>node.CodeMirror.getValue());
   assert.notEqual(edited,ghost.starter);
   // A newly written comment and a shifted original docstring both remain
   // foldable, without relying on the original metadata's line numbers.
   await gutterClick(0,false);
   assert.ok(await editor.evaluate(node=>node.CodeMirror.isFolded({line:0,ch:0})));
+  assert.equal((await foldPreviews()).find(mark=>mark.line===0).text,'# student draft…');
   await gutterClick(0,true);
   await gutterClick(docLine+2,false);
+  assert.equal((await foldPreviews()).find(mark=>mark.line===docLine+2).text,'"""Student updated this description.…"""');
   await gutterClick(docLine+2,true);
   assert.equal(await editor.evaluate(node=>node.CodeMirror.getValue()),edited);
   await page.reload();
@@ -139,6 +168,7 @@ try {
   await page.getByRole('button',{name:'Reset',exact:true}).click();
   await page.waitForFunction(source=>document.querySelector('.CodeMirror')?.CodeMirror?.getValue()===source,ghost.starter);
   assert.equal(await foldCount(),ghost.starterFolds.length);
+  await verifyStarterPreviews(ghost);
   // All other starter documentation remains collapsed by default, including
   // the consecutive comments in Lasagna and every Currency Exchange docstring.
   for(const item of activities.filter(item=>item.id!==ghost.id)){
@@ -146,6 +176,7 @@ try {
     await page.getByRole('heading',{name:item.title,exact:true}).waitFor({timeout:25000});
     await page.waitForFunction(source=>document.querySelector('.CodeMirror')?.CodeMirror?.getValue()===source,item.starter);
     assert.equal(await foldCount(),item.starterFolds.length,item.title);
+    await verifyStarterPreviews(item);
   }
   await page.goto(base+'#/challenges');
   const expectedCount=process.env.SIGNAL_RELAY_PILOT==='1'?26:25;
@@ -156,7 +187,7 @@ try {
   assert.ok(await page.getByRole('button',{name:'Submit (not enabled)'}).isDisabled());
   assert.deepEqual(writes,[]);
   assert.deepEqual(errors,[]);
-  console.log('Pilot lesson shelf, links, challenge bank, reversible documentation and code folding (gutter, keyboard, edited drafts, reset, all 36 initial ranges), disabled Submit and no writes verified (offline external sites).');
+  console.log('Pilot lesson shelf, links, challenge bank, reversible documentation and code folding (gutter, keyboard, edited drafts, reset, all 36 initial ranges and source-derived previews), disabled Submit and no writes verified (offline external sites).');
   await context.close();
 }finally{await browser?.close();await new Promise(done=>server.close(done))}
 
