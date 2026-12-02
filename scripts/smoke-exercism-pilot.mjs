@@ -33,15 +33,49 @@ try {
   assert.match(await page.locator('.course-hero-stats').innerText(),/40 lessons/);
   await shelf.getByText('Ghost Gobble Arcade Game',{exact:true}).click();
   await page.getByRole('heading',{name:'Ghost Gobble Arcade Game'}).waitFor({timeout:25000});
-  const ghost=JSON.parse(await readFile(resolve(root,'integration/data/computer-science-1/external-practice.json'),'utf8')).activities.find(x=>x.id==='exercism-python-ghost-gobble-arcade-game');
+  const activities=JSON.parse(await readFile(resolve(root,'integration/data/computer-science-1/external-practice.json'),'utf8')).activities;
+  const ghost=activities.find(x=>x.id==='exercism-python-ghost-gobble-arcade-game');
   const editor=page.locator('.CodeMirror');
-  const folds=page.getByRole('button',{name:/Expand starter documentation/});
+  const folds=page.getByRole('button',{name:/Expand documentation/});
   await folds.first().waitFor();
   const foldCount=()=>editor.evaluate(node=>node.CodeMirror.getAllMarks().filter(mark=>mark.collapsed).length);
   assert.equal(await foldCount(),ghost.starterFolds.length);
   assert.equal(await editor.evaluate(node=>node.CodeMirror.getValue()),ghost.starter);
   await folds.first().click();
   assert.equal(await foldCount(),ghost.starterFolds.length-1);
+  assert.equal(await editor.evaluate(node=>node.CodeMirror.getValue()),ghost.starter);
+  async function gutterClick(line, folded) {
+    await editor.scrollIntoViewIfNeeded();
+    await editor.evaluate((node,line)=>node.CodeMirror.scrollIntoView({line,ch:0},20),line);
+    const point=await page.waitForFunction(({line,folded})=>{
+      const cm=document.querySelector('.CodeMirror')?.CodeMirror;
+      const marker=cm?.lineInfo(line)?.gutterMarkers?.['CodeMirror-foldgutter'];
+      if(!marker?.isConnected || !marker.classList.contains(folded?'CodeMirror-foldgutter-folded':'CodeMirror-foldgutter-open'))return false;
+      const r=marker.getBoundingClientRect();
+      return r.width&&r.height?{x:r.x+r.width/2,y:r.y+r.height/2}:false;
+    },{line,folded});
+    const {x,y}=await point.jsonValue();
+    await page.mouse.click(x,y);
+  }
+  const docLine=ghost.starterFolds[0].start;
+  // Open inline, collapse in gutter, reopen in gutter, then repeat using
+  // keyboard. Neither native folds nor unfolding should emit source changes.
+  let foldChanges=0;
+  await editor.evaluate(node=>{node.CodeMirror.__foldTestChanges=0;node.CodeMirror.on('change',cm=>cm.__foldTestChanges++);});
+  await gutterClick(docLine,false);
+  assert.equal(await foldCount(),ghost.starterFolds.length);
+  await gutterClick(docLine,true);
+  assert.equal(await foldCount(),ghost.starterFolds.length-1);
+  await editor.evaluate((node,line)=>{const cm=node.CodeMirror;cm.setCursor({line,ch:0});cm.focus();},docLine);
+  await page.keyboard.press('Control+q');
+  assert.equal(await foldCount(),ghost.starterFolds.length);
+  await gutterClick(docLine,true);
+  // Python function-body fold also works without changing nested documentation.
+  await gutterClick(docLine-1,false);
+  assert.equal(await foldCount(),ghost.starterFolds.length);
+  await gutterClick(docLine-1,true);
+  assert.equal(await foldCount(),ghost.starterFolds.length-1);
+  assert.equal(await editor.evaluate(node=>node.CodeMirror.__foldTestChanges),foldChanges);
   assert.equal(await editor.evaluate(node=>node.CodeMirror.getValue()),ghost.starter);
   const markdown=page.locator('.challenge-markdown');
   const solveText=await markdown.innerText();
@@ -84,14 +118,35 @@ try {
   assert.match(await markdown.innerText(),/1\. Define if Pac-Man eats a ghost/);
   await page.getByRole('tab',{name:'Solve',exact:true}).click();
   assert.equal(await editor.evaluate(node=>node.CodeMirror.getValue()),ghost.starter);
-  await editor.evaluate(node=>{const cm=node.CodeMirror;cm.replaceRange('# student draft\n',{line:cm.lastLine(),ch:0})});
+  await editor.evaluate(node=>{const cm=node.CodeMirror;cm.replaceRange('# student draft\n# additional note\n',{line:0,ch:0})});
   const edited=await editor.evaluate(node=>node.CodeMirror.getValue());
   assert.notEqual(edited,ghost.starter);
+  // A newly written comment and a shifted original docstring both remain
+  // foldable, without relying on the original metadata's line numbers.
+  await gutterClick(0,false);
+  assert.ok(await editor.evaluate(node=>node.CodeMirror.isFolded({line:0,ch:0})));
+  await gutterClick(0,true);
+  await gutterClick(docLine+2,false);
+  await gutterClick(docLine+2,true);
+  assert.equal(await editor.evaluate(node=>node.CodeMirror.getValue()),edited);
   await page.reload();
   await page.getByRole('heading',{name:'Ghost Gobble Arcade Game'}).waitFor();
   await editor.waitFor();
   assert.equal(await editor.evaluate(node=>node.CodeMirror.getValue()),edited);
   assert.equal(await foldCount(),0);
+  await gutterClick(0,false);
+  await gutterClick(0,true);
+  await page.getByRole('button',{name:'Reset',exact:true}).click();
+  await page.waitForFunction(source=>document.querySelector('.CodeMirror')?.CodeMirror?.getValue()===source,ghost.starter);
+  assert.equal(await foldCount(),ghost.starterFolds.length);
+  // All other starter documentation remains collapsed by default, including
+  // the consecutive comments in Lasagna and every Currency Exchange docstring.
+  for(const item of activities.filter(item=>item.id!==ghost.id)){
+    await page.goto(base+'#/challenges/'+item.id);
+    await page.getByRole('heading',{name:item.title,exact:true}).waitFor({timeout:25000});
+    await page.waitForFunction(source=>document.querySelector('.CodeMirror')?.CodeMirror?.getValue()===source,item.starter);
+    assert.equal(await foldCount(),item.starterFolds.length,item.title);
+  }
   await page.goto(base+'#/challenges');
   const expectedCount=process.env.SIGNAL_RELAY_PILOT==='1'?26:25;
   await page.getByRole('heading',{name:'Available challenges ('+expectedCount+')'}).waitFor({timeout:25000});
@@ -101,6 +156,7 @@ try {
   assert.ok(await page.getByRole('button',{name:'Submit (not enabled)'}).isDisabled());
   assert.deepEqual(writes,[]);
   assert.deepEqual(errors,[]);
-  console.log('Pilot lesson shelf, links, challenge bank, disabled Submit and no writes verified (offline external sites).');
+  console.log('Pilot lesson shelf, links, challenge bank, reversible documentation and code folding (gutter, keyboard, edited drafts, reset, all 36 initial ranges), disabled Submit and no writes verified (offline external sites).');
   await context.close();
 }finally{await browser?.close();await new Promise(done=>server.close(done))}
+
