@@ -1,11 +1,19 @@
 # Ms. Whitby's Playground — canonical project handoff
 
-**Updated:** 2026-11-13 (America/Chicago)  
+**Updated:** 2026-12-02 (America/Chicago)  
 **Canonical project:** `mswhitby/playground`  
 **Standing instructions:** [../AGENTS.md](../AGENTS.md)
 **Curriculum repository guide:** [CURRICULUM-REPOSITORIES.md](CURRICULUM-REPOSITORIES.md)
 
 This is the **master handoff for the whole platform**, not just the React redesign. Always recheck current GitHub PRs, workflow runs, main branch and deployed site; every SHA and PR status below is a snapshot.
+
+## Current update — 2026-12-02: Student weekly grades (production-source review)
+
+- **Owner:** `mswhitby/playground`, branch `feature/student-weekly-grades-20261202`, based on main `3a3f01dc07cf805967919b9bbafbc455ff72008d`. Separate from the open React integration/Exercism/CodinGame drafts (#34–37). Target is the real Grades page, not the prototype.
+- Adds a newest-first Weekly points summary above the existing best-grade hand-in list. Highlights this week, includes zero-point weeks since the first handed-in activity, and respects the existing all-course or individual-course route. Uses the signed-in student's existing fully paginated assessed history and the existing Central Time week/date utilities. Positive verified score improvements are credited to the submission week; course/activity IDs, archived work, and saved scores are unchanged.
+- **Safety/cost:** read-only presentation; no teacher RPC, new API, database migration, external service, grade writes, or extra infrastructure costs. No real student records used for tests.
+- **Validation:** 15 focused Node tests passed (student weekly points plus existing grade/teacher history tests); JS syntax checks passed. Dedicated Chromium smoke test covers scoped and aggregate views, best-grade list, mobile, guest and error handling; wired into `npm run test:browser`. Local Chromium binary is missing; GitHub Actions browser verification pending. The prior main build [43969756612](https://github.com/mswhitby/playground/actions/runs/43969756612) failed at an unrelated CS1 navigation smoke assertion; the build and Node/DB tests passed. Verify latest review-branch CI before release.
+- **Release:** submitted for separate review against main; not merged or deployed. Published classroom Grades modules matched main before this work. Next: inspect targeted browser and full CI results, obtain explicit approval, then publish tested files through the established production release path in `mswhitby/classroom`; verify the live page without changing student records.
 
 ## Current update — 2026-11-13: Test Prep expansion (staged, React preview only)
 
