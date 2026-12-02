@@ -88,6 +88,13 @@ try {
   await page.getByRole('heading',{name:'Make one legal decision'}).waitFor();
   const editor=page.locator('.CodeMirror');
   await editor.waitFor();
+  const braceLine=raw.starter.split('\n').findIndex(line=>line.trim()==='{');
+  await editor.evaluate((node,line)=>{const cm=node.CodeMirror;cm.setCursor({line,ch:0});cm.focus();},braceLine);
+  await page.keyboard.press('Control+q');
+  assert.equal(await editor.evaluate(node=>node.CodeMirror.getAllMarks().filter(mark=>mark.__isFold).length),1);
+  await page.keyboard.press('Control+q');
+  assert.equal(await editor.evaluate(node=>node.CodeMirror.getAllMarks().filter(mark=>mark.__isFold).length),0);
+  assert.equal(await editor.evaluate(node=>node.CodeMirror.getValue()),raw.starter);
   const marker='// Local draft smoke test';
   await editor.click();
   await page.keyboard.press('Control+End');
@@ -114,3 +121,4 @@ try {
   if(page)console.log('Browser state on failure:',(await page.locator('body').innerText().catch(()=>'' )).slice(0,2500));
   throw error;
 }finally{await browser?.close();await new Promise(done=>server.close(done))}
+

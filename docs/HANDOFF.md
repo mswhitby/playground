@@ -7,6 +7,10 @@
 
 This is the **master handoff for the whole platform**, not just the React redesign. Always recheck current GitHub PRs, workflow runs, main branch and deployed site; every SHA and PR status below is a snapshot.
 
+## December 2, 2026 — reversible editor folding
+
+- Teacher requested folding both directions, just as in a desktop IDE. Shared React editor uses locally bundled native CodeMirror fold gutter and Ctrl+Q with an inline expand widget; custom token-aware multiline Python documentation and same-indent comment-block detection. Defaults retain existing untouched/reset starter ranges, while modified drafts open on reload but may be freely folded/refolded. Native language folding supports code bodies and tags. React review pin `60ac34a4fbf8f2d3da29e2c27b7cddb2ee17e9ca`; tests now verify all 8 starters/36 metadata folds, gutter toggling, keyboard, edited drafts, shifted documentation, unchanged code and reset. Combined Signal Relay smoke verifies C# brace folding as well. No production changes or new infrastructure. Full staged CI/publisher verification pending.
+
 ## December 2, 2026 — follow-up isolated practice UX refinements
 
 - Teacher requested the original pre-task instruction overview before concise Solve tasks, explicit function parameters, preserving the Learn step while switching tabs, and a compact linked Source/License line. CS1 pin `846973a1d66919d55f42971d00aa3d2a4ba40f9d`; React pin `76cade9bf72a81f03440e9e72fb903809da6138e`. No changes to starter code, 61 public cases, or 8 practice IDs. A centrally generated, escaped, same-site `licenses.html` includes the complete deduplicated source/license notice, with an anchor for each activity. Regular lessons now retain the Learn step too; combined preview does the same for Signal Relay. Browser tests check resumed step, overview, parameter signatures, linked license and unchanged drafts. No production release or added cost. CI and publication verification pending.
