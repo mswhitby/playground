@@ -1,11 +1,19 @@
 # Ms. Whitby's Playground — canonical project handoff
 
-**Updated:** 2026-12-02 (America/Chicago)  
+**Updated:** 2026-12-03 (America/Chicago)  
 **Canonical project:** `mswhitby/playground`  
 **Standing instructions:** [../AGENTS.md](../AGENTS.md)
 **Curriculum repository guide:** [CURRICULUM-REPOSITORIES.md](CURRICULUM-REPOSITORIES.md)
 
 This is the **master handoff for the whole platform**, not just the React redesign. Always recheck current GitHub PRs, workflow runs, main branch and deployed site; every SHA and PR status below is a snapshot.
+
+## Current prototype update — 2026-12-03: standalone multiplayer Missions (not deployed)
+
+- Teacher observed strong engagement with Coding Escape but wanted puzzles matched to Game Programming rather than UIL-style unfamiliar algorithms. Approved an independent development prototype; teacher created `mswhitby/playground-missions` (currently public). Initial original Project Lockdown source committed on its `main` at `d0f97f2909d384b46d0cf9c3deb863a4f8893cfd`; all 13 remote files independently compared with tested local source.
+- Two-player rooms, distinct teammate contributions, shared mission progress and locked final airlock; three introductory C#-style Boolean/movement/state repair puzzles. Server uses bounded primitive expression interpreter rather than compiling arbitrary C#; no protected solutions, real student records, accounts, grading, or database changes. Original public formative cases only. Existing CodinGame SDK spike and Playground integration review branches remain untouched.
+- Local Node 24 syntax checks and 4/4 test groups passed, including real two-client HTTP flow, room isolation, dependency enforcement and hosted pilot access-code guard. Local browser executable unavailable, but [GitHub Actions 47226974779](https://github.com/mswhitby/playground-missions/actions/runs/47226974779) **passed** all checks, including the two-context desktop/mobile Chromium smoke: join, failed repair, synchronization, distinct contribution, final unlock/completion, reload and mobile overflow. No classroom device/network validation.
+- `render.yaml` prepares one Free Node web service, no database, auto-deploy disabled, health endpoint, hosted access code supplied as a secret at deployment. Hosted process fails closed if secret missing/too short. Free service sleep/restart loses ephemeral rooms; use synthetic aliases only. No Render service created, no public app deployment or spend. Next: teacher approval and Render account connection, confirm Free and no paid overage, set a unique access code, then verify two browsers and permitted school network. Compare Cloudflare Durable Objects / existing Supabase only after the prototype is validated; $20/month total extra infrastructure hard cap.
+- This is a standalone experiment, not production integration. `mswhitby/playground` main, site, existing PRs and student data unchanged. Canonical handoff review only.
 
 ## Current review update — 2026-12-02: meaningful folded documentation summaries (review, publication pending)
 
